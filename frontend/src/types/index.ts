@@ -122,4 +122,29 @@ export interface RootState {
   auth: AuthState;
   transactions: TransactionState;
   portfolio: PortfolioState;
+  funds: FundState;
+}
+
+// Fund Price types
+export interface FundPriceBase {
+  fund_name: string;
+  current_nav: number;
+}
+
+export interface FundPriceCreate extends FundPriceBase {}
+
+export interface FundPriceUpdate {
+  current_nav: number;
+}
+
+export interface FundPriceResponse extends FundPriceBase {
+  id: string;
+  user_id: string;
+  last_updated: string;
+}
+
+export interface FundState {
+  prices: FundPriceResponse[];
+  loading: boolean;
+  error: string | null;
 }

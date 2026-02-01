@@ -4,6 +4,7 @@ import { fetchPortfolioAnalytics } from '../store/slices/portfolioSlice';
 import Navbar from '../components/Navbar';
 import PortfolioMetrics from '../components/PortfolioMetrics';
 import HistoricalChart from '../components/HistoricalChart';
+import NavUpdate from '../components/NavUpdate';
 
 const Dashboard = () => {
   const dispatch = useAppDispatch();
@@ -42,6 +43,7 @@ const Dashboard = () => {
         ) : (
           <>
             <PortfolioMetrics metrics={metrics} />
+            <NavUpdate />
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
               <HistoricalChart data={historicalData} />

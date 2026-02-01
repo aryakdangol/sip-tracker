@@ -23,6 +23,7 @@ class User(Base):
     # Relationships
     transactions = relationship("Transaction", back_populates="user", cascade="all, delete-orphan")
     future_sips = relationship("FutureSip", back_populates="user", cascade="all, delete-orphan")
+    fund_prices = relationship("FundPrice", back_populates="user", cascade="all, delete-orphan")
     
     def verify_password(self, password: str) -> bool:
         """Verify password against hash"""

@@ -19,6 +19,7 @@ from app.config import settings
 from app.models.user import User
 from app.models.transaction import Transaction
 from app.models.future_sip import FutureSip
+from app.models.fund_price import FundPrice
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
-from .routes import auth, transactions, future_sips, portfolio
+from .routes import auth, transactions, future_sips, portfolio, funds
 
 # Create FastAPI app
 app = FastAPI(
@@ -25,6 +25,7 @@ app.include_router(auth.router, prefix="/api")
 app.include_router(transactions.router, prefix="/api")
 app.include_router(future_sips.router, prefix="/api")
 app.include_router(portfolio.router, prefix="/api")
+app.include_router(funds.router, prefix="/api")
 
 
 @app.get("/")

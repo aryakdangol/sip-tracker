@@ -10,10 +10,25 @@ const Transactions = () => {
   const dispatch = useAppDispatch();
   const { transactions, loading, uploadSuccess } = useAppSelector((state) => state.transactions);
   const [showUploadSuccess, setShowUploadSuccess] = useState<boolean>(false);
+  const [fundFilter, setFundFilter] = useState<string>('');
 
   useEffect(() => {
+    // Immediate fetch on mount
     dispatch(fetchTransactions(null));
   }, [dispatch]);
+
+  // Handle filter changes with a slight delay
+  useEffect(() => {
+    const delayDebounceFn = setTimeout(() => {
+      if (fundFilter.trim()) {
+        dispatch(fetchTransactions(fundFilter.trim()));
+      } else {
+        dispatch(fetchTransactions(null));
+      }
+    }, 500);
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [fundFilter, dispatch]);
 
   useEffect(() => {
     if (uploadSuccess) {
@@ -26,11 +41,11 @@ const Transactions = () => {
   }, [uploadSuccess, dispatch]);
 
   const handleUploadSuccess = () => {
-    dispatch(fetchTransactions(null));
+    dispatch(fetchTransactions(fundFilter || null));
   };
 
   const handleFormSuccess = () => {
-    dispatch(fetchTransactions(null));
+    dispatch(fetchTransactions(fundFilter || null));
   };
 
   return (
@@ -54,14 +69,26 @@ const Transactions = () => {
           <TransactionForm onSuccess={handleFormSuccess} />
         </div>
 
-        <div className="mb-4">
-          <h2 className="text-xl font-semibold text-gray-900">Transaction History</h2>
-          <p className="text-sm text-gray-600 mt-1">
-            {transactions.length} transaction{transactions.length !== 1 ? 's' : ''} found
-          </p>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+          <div>
+            <h2 className="text-xl font-semibold text-gray-900">Transaction History</h2>
+            <p className="text-sm text-gray-600 mt-1">
+              {transactions.length} transaction{transactions.length !== 1 ? 's' : ''} found
+            </p>
+          </div>
+          
+          <div className="w-full md:w-64">
+            <input
+              type="text"
+              placeholder="Search by Fund Name..."
+              value={fundFilter}
+              onChange={(e) => setFundFilter(e.target.value)}
+              className="input text-sm"
+            />
+          </div>
         </div>
 
-        {loading ? (
+        {loading && transactions.length === 0 ? (
           <div className="flex justify-center items-center py-12">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
           </div>

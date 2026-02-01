@@ -3,12 +3,14 @@ import { TypedUseSelectorHook, useDispatch, useSelector } from 'react-redux';
 import authReducer from './slices/authSlice';
 import transactionReducer from './slices/transactionSlice';
 import portfolioReducer from './slices/portfolioSlice';
+import fundReducer from './slices/fundSlice';
 
 export const store = configureStore({
   reducer: {
     auth: authReducer,
     transactions: transactionReducer,
     portfolio: portfolioReducer,
+    funds: fundReducer,
   },
 });
 

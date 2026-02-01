@@ -111,25 +111,34 @@ async def delete_transaction(
 @router.post("/upload-excel", response_model=ExcelUploadResponse)
 async def upload_excel(
     file: UploadFile = File(...),
-    fund_name: Optional[str] = Form(None),
+    fund_name: str = Form(...),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     """Upload Excel file and parse transactions"""
     
-    # Validate file type
-    if not file.filename.endswith(('.xlsx', '.xls')):
+    # Validate fund name
+    if not fund_name or not fund_name.strip():
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Only Excel files (.xlsx, .xls) are allowed"
+            detail="Fund name is required"
+        )
+    
+    fund_name = fund_name.strip()
+    
+    # Validate file type
+    if not file.filename.endswith(('.xlsx', '.xls', '.csv')):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Only Excel (.xlsx, .xls) and CSV (.csv) files are allowed"
         )
     
     try:
         # Read file content
         content = await file.read()
         
-        # Parse Excel
-        parsed_transactions = ExcelParser.parse_excel(content, fund_name)
+        # Parse file (Excel or CSV)
+        parsed_transactions = ExcelParser.parse_excel(content, fund_name, file.filename)
         
         if not parsed_transactions:
             raise HTTPException(

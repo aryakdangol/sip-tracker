@@ -5,6 +5,7 @@ from typing import Dict, List
 from uuid import UUID
 
 from ..models.transaction import Transaction
+from ..models.fund_price import FundPrice
 
 
 class CalculationEngine:
@@ -33,8 +34,8 @@ class CalculationEngine:
         # Calculate total invested
         total_invested = sum(t.amount for t in transactions)
         
-        # Calculate current value (units × latest NAV per fund)
-        fund_data = CalculationEngine._get_fund_data(transactions)
+        # Calculate current value (units × latest/custom NAV per fund)
+        fund_data = CalculationEngine._get_fund_data(db, user_id, transactions)
         current_value = sum(data['current_value'] for data in fund_data.values())
         
         # Calculate gain and return percentage
@@ -63,7 +64,7 @@ class CalculationEngine:
         if not transactions:
             return []
         
-        fund_data = CalculationEngine._get_fund_data(transactions)
+        fund_data = CalculationEngine._get_fund_data(db, user_id, transactions)
         
         summaries = []
         for fund_name, data in fund_data.items():
@@ -82,14 +83,17 @@ class CalculationEngine:
         return summaries
     
     @staticmethod
-    def _get_fund_data(transactions: List[Transaction]) -> Dict[str, Dict]:
+    def _get_fund_data(db: Session, user_id: UUID, transactions: List[Transaction]) -> Dict[str, Dict]:
         """
         Group transactions by fund and calculate metrics
-        
-        Returns:
-            Dictionary with fund_name as key and metrics as value
         """
         fund_data = {}
+        
+        # Fetch custom fund prices if any
+        custom_prices = {
+            fp.fund_name: fp.current_nav 
+            for fp in db.query(FundPrice).filter(FundPrice.user_id == user_id).all()
+        }
         
         for transaction in transactions:
             if transaction.fund_name not in fund_data:
@@ -104,13 +108,16 @@ class CalculationEngine:
             fund['total_units'] += transaction.units
             fund['total_invested'] += transaction.amount
             
-            # Update latest NAV
+            # Update latest NAV from transactions (fallback)
             if transaction.date > fund['latest_date']:
                 fund['latest_nav'] = transaction.nav
                 fund['latest_date'] = transaction.date
         
         # Calculate current value for each fund
         for fund_name, data in fund_data.items():
-            data['current_value'] = data['total_units'] * data['latest_nav']
+            # Use custom NAV if provided, otherwise latest transaction NAV
+            current_nav = custom_prices.get(fund_name, data['latest_nav'])
+            data['current_nav'] = current_nav
+            data['current_value'] = data['total_units'] * current_nav
         
         return fund_data
